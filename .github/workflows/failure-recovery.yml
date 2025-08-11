@@ -1,0 +1,32 @@
+name: failure and recovery demo
+on:
+  push:
+    branches:
+      -main
+
+jobs:
+  run-and-recover:
+    runs-on: ubuntu-latest
+
+    steps:
+      -  name:  checkout repository
+          uses:  actions/checkout@v4
+
+      -  name:  intentionl fail
+          id:  failing-step
+          run:  |
+            echo "this step is failing intentionally"
+            exit 1
+
+      -  name: recovery step
+          if: failure() && steps.failing-step.outcome == 'failure'
+          run: |
+            echo "a failure was detected. executing recovery ..."
+            rollback
+            echo "recovery completed"
+
+      -  name: post-recovery step
+          if:  always()
+          run:  |
+            echo "workflow completed with or without recovery"
+            
